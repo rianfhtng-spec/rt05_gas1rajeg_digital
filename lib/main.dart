@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-const String kSupabaseUrl = 'https://dlksocqctalofioadwxm.supabase.co/rest/v1/';
-const String kSupabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRsa3NvY3FjdGFsb2Zpb2Fkd3htIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NTU0MTcsImV4cCI6MjExNDEzMTQxN30.AmOu7kk5zpd8NmOhUOCWvbUZKgOTuvzmDzW6LtghAWE';
+const String kSupabaseUrl = 'ISI_PROJECT_URL_KAMU';
+const String kSupabaseKey = 'ISI_PUBLISHABLE_ATAU_ANON_KEY_KAMU';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -130,20 +130,38 @@ class PengumumanScreen extends StatefulWidget {
 }
 
 class _PengumumanScreenState extends State<PengumumanScreen> {
-  late Future<List>> _future;
+  bool _loading = true;
+  String? _error;
+  List<dynamic> _items = const [];
 
-  Future<List>> _load() async {
-    final rows = await supabase
-        .from('pengumuman')
-        .select('id, judul, isi, created_at')
-        .order('created_at', ascending: false);
-    return List>.from(rows);
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final rows = await supabase
+          .from('pengumuman')
+          .select('id, judul, isi, created_at')
+          .order('created_at', ascending: false);
+      if (!mounted) return;
+      setState(() {
+        _items = rows is List ? rows : const [];
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = 'Error: $e';
+        _loading = false;
+      });
+    }
   }
 
   @override
   void initState() {
     super.initState();
-    _future = _load();
+    _load();
   }
 
   @override
@@ -160,38 +178,40 @@ class _PengumumanScreenState extends State<PengumumanScreen> {
         ],
       ),
       body: RefreshIndicator(
-        onRefresh: () async {
-          setState(() => _future = _load());
-          await _future;
-        },
-        child: FutureBuilder<List>>(
-          future: _future,
-          builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (snapshot.hasError) {
-              return Center(child: Text('Error: ${snapshot.error}'));
-            }
-            final data = snapshot.data ?? [];
-            if (data.isEmpty) {
-              return const Center(child: Text('Belum ada pengumuman.'));
-            }
-            return ListView.builder(
-              itemCount: data.length,
-              itemBuilder: (context, i) {
-                final item = data[i];
-                return Card(
-                  margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  child: ListTile(
-                    title: Text(item['judul']?.toString() ?? ''),
-                    subtitle: Text(item['isi']?.toString() ?? ''),
-                  ),
-                );
-              },
-            );
-          },
-        ),
+        onRefresh: _load,
+        child: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _error != null
+                ? ListView(
+                    children: [
+                      const SizedBox(height: 80),
+                      Center(child: Text(_error!)),
+                    ],
+                  )
+                : _items.isEmpty
+                    ? ListView(
+                        children: const [
+                          SizedBox(height: 80),
+                          Center(child: Text('Belum ada pengumuman.')),
+                        ],
+                      )
+                    : ListView.builder(
+                        itemCount: _items.length,
+                        itemBuilder: (context, i) {
+                          final raw = _items[i];
+                          final item = raw is Map ? raw : const {};
+                          return Card(
+                            margin: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
+                            child: ListTile(
+                              title: Text(item['judul']?.toString() ?? ''),
+                              subtitle: Text(item['isi']?.toString() ?? ''),
+                            ),
+                          );
+                        },
+                      ),
       ),
     );
   }
