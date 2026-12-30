@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-const String kSupabaseUrl = 'https://dlksocqctalofioadwxm.supabase.co/rest/v1/';
+const String kSupabaseUrl = 'https://dlksocqctalofioadwxm.supabase.co';
 const String kSupabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRsa3NvY3FjdGFsb2Zpb2Fkd3htIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NTU0MTcsImV4cCI6MjExNDEzMTQxN30.AmOu7kk5zpd8NmOhUOCWvbUZKgOTuvzmDzW6LtghAWE';
 
 Future<void> main() async {
